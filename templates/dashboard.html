@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Nepali Diet Advisor</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600&family=Tiro+Devanagari+Nepali&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --red: #b5271c;
+  --red-dark: #8c1d15;
+  --gold: #c9922a;
+  --ink: #1c1c1c;
+  --mid: #555;
+  --light: #888;
+  --border: #e0d9d0;
+  --bg: #f7f4ef;
+  --white: #fff;
+  --sidebar: 248px;
+}
+body { font-family: 'Source Sans 3', sans-serif; background: var(--bg); display: flex; min-height: 100vh; color: var(--ink); }
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar);
+  background: var(--ink);
+  min-height: 100vh;
+  position: fixed; left: 0; top: 0;
+  display: flex; flex-direction: column;
+  padding: 0;
+  z-index: 100;
+}
+.sidebar-top {
+  padding: 32px 28px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-logo {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 1.15rem;
+  color: var(--white);
+  margin-bottom: 4px;
+}
+.sidebar-logo-np {
+  font-family: 'Tiro Devanagari Nepali', serif;
+  color: var(--gold);
+  font-size: 0.82rem;
+}
+nav { padding: 16px 0; flex: 1; }
+.nav-link {
+  display: flex; align-items: center; gap: 11px;
+  padding: 11px 28px;
+  color: rgba(255,255,255,0.5);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  border-left: 3px solid transparent;
+  user-select: none;
+}
+.nav-link:hover { color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.04); }
+.nav-link.active { color: var(--white); border-left-color: var(--gold); background: rgba(201,146,42,0.1); }
+.nav-icon {
+  width: 18px; text-align: center;
+  font-size: 15px; opacity: 0.8;
+}
+.sidebar-bottom {
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding: 20px 28px;
+}
+.user-name { color: var(--white); font-weight: 600; font-size: 0.88rem; margin-bottom: 2px; }
+.user-meta { color: rgba(255,255,255,0.4); font-size: 0.78rem; margin-bottom: 14px; }
+.signout-btn {
+  display: block; width: 100%;
+  padding: 9px 14px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.6);
+  border-radius: 6px;
+  font-family: inherit; font-size: 0.82rem;
+  cursor: pointer; text-align: center;
+  transition: all 0.15s; text-decoration: none;
+}
+.signout-btn:hover { background: rgba(255,255,255,0.12); color: white; }
+
+/* Main */
+.main { margin-left: var(--sidebar); flex: 1; padding: 40px 36px; min-height: 100vh; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* Page header */
+.page-hd { margin-bottom: 28px; }
+.page-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 1.7rem;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.page-sub { color: var(--light); font-size: 0.9rem; }
+
+/* Cards */
+.card {
+  background: var(--white);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  padding: 24px;
+}
+.card-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--light);
+  margin-bottom: 16px;
+}
+
+/* Grids */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+/* Stat card */
+.stat { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+.stat-val { font-size: 1.8rem; font-weight: 700; color: var(--ink); line-height: 1; margin-bottom: 4px; }
+.stat-lbl { font-size: 0.8rem; color: var(--light); }
+.stat-accent { width: 32px; height: 2px; background: var(--gold); margin-bottom: 14px; }
+
+/* Meal row */
+.meal-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.meal-row:last-child { border-bottom: none; }
+.meal-type-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+.dot-breakfast { background: #d4881a; }
+.dot-lunch { background: #2a7a4e; }
+.dot-snack { background: #1a6a8c; }
+.dot-dinner { background: #5a3a7a; }
+.meal-row-info { flex: 1; }
+.meal-row-type { font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--light); }
+.meal-row-name { font-size: 0.95rem; font-weight: 600; color: var(--ink); margin-top: 1px; }
+.meal-row-np { font-family: 'Tiro Devanagari Nepali', serif; font-size: 0.82rem; color: var(--gold); }
+.meal-row-cals { font-size: 0.82rem; color: var(--light); flex-shrink: 0; }
+
+/* Meal card (browse) */
+.meal-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+.meal-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.09); }
+.meal-card-body { padding: 18px 18px 12px; }
+.meal-card-name {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 1.05rem;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+.meal-card-np { font-family: 'Tiro Devanagari Nepali', serif; font-size: 0.85rem; color: var(--gold); margin-bottom: 8px; }
+.meal-card-desc { font-size: 0.82rem; color: var(--light); line-height: 1.5; margin-bottom: 10px; }
+.meal-card-ingredients { font-size: 0.78rem; color: var(--light); font-style: italic; }
+.match-bar { height: 3px; background: #eee; border-radius: 2px; margin: 12px 18px 0; }
+.match-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--red), var(--gold)); }
+.match-pct { padding: 4px 18px 0; font-size: 0.72px; color: var(--light); }
+.meal-card-nutrition {
+  display: flex; padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  gap: 14px;
+}
+.nut { text-align: center; }
+.nut-val { font-size: 0.88rem; font-weight: 700; color: var(--ink); }
+.nut-lbl { font-size: 0.68rem; color: var(--light); text-transform: uppercase; }
+.log-btn {
+  display: block; width: calc(100% - 36px);
+  margin: 12px 18px 16px;
+  padding: 9px;
+  background: var(--red);
+  color: white; border: none; border-radius: 7px;
+  font-family: inherit; font-size: 0.82rem; font-weight: 600;
+  cursor: pointer; transition: background 0.15s;
+}
+.log-btn:hover { background: var(--red-dark); }
+
+/* Tabs */
+.tab-bar {
+  display: flex; gap: 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+.tab-btn {
+  padding: 10px 20px;
+  border: none; background: none;
+  font-family: inherit; font-size: 0.88rem; font-weight: 500;
+  color: var(--light); cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.15s;
+}
+.tab-btn:hover { color: var(--ink); }
+.tab-btn.active { color: var(--red); border-bottom-color: var(--red); font-weight: 600; }
+
+/* ML panel */
+.ml-panel {
+  background: var(--ink);
+  border-radius: 12px;
+  padding: 28px;
+  margin-bottom: 20px;
+  color: white;
+}
+.ml-panel-label { font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; font-weight: 700; }
+.ml-panel-title { font-family: 'Libre Baskerville', serif; font-size: 1.4rem; margin-bottom: 6px; }
+.ml-panel-sub { color: rgba(255,255,255,0.45); font-size: 0.88rem; margin-bottom: 20px; }
+.ml-cards { display: flex; gap: 12px; flex-wrap: wrap; }
+.ml-card {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 9px;
+  padding: 14px 16px;
+  flex: 1; min-width: 150px;
+}
+.ml-card-name { font-weight: 600; font-size: 0.92rem; margin-bottom: 2px; }
+.ml-card-np { font-family: 'Tiro Devanagari Nepali', serif; font-size: 0.8rem; color: var(--gold); margin-bottom: 6px; }
+.ml-card-score { font-size: 0.78rem; color: rgba(255,255,255,0.5); }
+.ml-log-btn {
+  margin-top: 10px;
+  padding: 6px 12px;
+  background: rgba(201,146,42,0.2);
+  border: 1px solid rgba(201,146,42,0.4);
+  color: var(--gold);
+  border-radius: 5px;
+  font-family: inherit; font-size: 0.78rem;
+  cursor: pointer;
+}
+
+/* Nutrition bars */
+.nut-total-row {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+}
+.nut-total-row:last-child { margin-bottom: 0; }
+.nut-total-name { font-size: 0.85rem; color: var(--mid); width: 70px; flex-shrink: 0; }
+.nut-bar-wrap { flex: 1; height: 7px; background: #eee; border-radius: 4px; overflow: hidden; }
+.nut-bar-fill { height: 100%; border-radius: 4px; }
+.nut-total-val { font-size: 0.85rem; font-weight: 600; color: var(--ink); width: 60px; text-align: right; flex-shrink: 0; }
+
+/* History */
+.hist-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 0; border-bottom: 1px solid var(--border);
+}
+.hist-row:last-child { border-bottom: none; }
+.hist-info { flex: 1; }
+.hist-name { font-size: 0.9rem; font-weight: 600; color: var(--ink); }
+.hist-meta { font-size: 0.78rem; color: var(--light); margin-top: 1px; }
+.rating-dots { display: flex; gap: 3px; }
+.rating-dot { width: 8px; height: 8px; border-radius: 50%; background: #e0d9d0; }
+.rating-dot.filled { background: var(--gold); }
+
+/* Modal */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45); z-index: 1000;
+  align-items: center; justify-content: center;
+}
+.overlay.open { display: flex; }
+.modal {
+  background: white; border-radius: 14px; padding: 32px;
+  max-width: 400px; width: 90%;
+  animation: scaleIn 0.2s ease;
+}
+@keyframes scaleIn { from{transform:scale(0.95);opacity:0} to{transform:scale(1);opacity:1} }
+.modal h3 { font-family: 'Libre Baskerville', serif; font-size: 1.3rem; color: var(--ink); margin-bottom: 4px; }
+.modal p { color: var(--light); font-size: 0.88rem; margin-bottom: 24px; }
+.star-row { display: flex; gap: 6px; margin-bottom: 24px; }
+.star-btn {
+  font-size: 26px; background: none; border: none;
+  cursor: pointer; opacity: 0.25; transition: all 0.15s;
+}
+.star-btn.on { opacity: 1; }
+.modal-actions { display: flex; gap: 10px; }
+.modal-actions button {
+  flex: 1; padding: 12px; border: none; border-radius: 8px;
+  font-family: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+}
+.btn-cancel { background: #f0eee9; color: var(--mid); }
+.btn-confirm { background: var(--red); color: white; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(60px);
+  background: var(--ink); color: white;
+  padding: 12px 24px; border-radius: 100px;
+  font-size: 0.88rem; font-weight: 500;
+  transition: transform 0.25s; z-index: 9999;
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+.loading { text-align: center; padding: 40px; color: var(--light); font-size: 0.9rem; }
+.spin {
+  width: 32px; height: 32px; border: 2px solid var(--border);
+  border-top-color: var(--red); border-radius: 50%;
+  animation: spin 0.7s linear infinite; margin: 0 auto 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 860px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 24px 16px; }
+  .g4 { grid-template-columns: 1fr 1fr; }
+  .g3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 580px) {
+  .g2 { grid-template-columns: 1fr; }
+  .g4 { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-top">
+    <div class="sidebar-logo">Nepali Diet Advisor</div>
+    <div class="sidebar-logo-np">नेपाली आहार सल्लाहकार</div>
+  </div>
+  <nav>
+    <div class="nav-link active" onclick="go('overview',this)">
+      <span class="nav-icon">&#9632;</span> Overview
+    </div>
+    <div class="nav-link" onclick="go('daily',this)">
+      <span class="nav-icon">&#9670;</span> Today's Plan
+    </div>
+    <div class="nav-link" onclick="go('browse',this)">
+      <span class="nav-icon">&#9675;</span> Browse Meals
+    </div>
+    <div class="nav-link" onclick="go('ai',this)">
+      <span class="nav-icon">&#9671;</span> AI Suggestions
+    </div>
+    <div class="nav-link" onclick="go('history',this)">
+      <span class="nav-icon">&#9679;</span> Meal History
+    </div>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="user-name" id="sb-name">Loading...</div>
+    <div class="user-meta" id="sb-meta"></div>
+    <a href="/logout" class="signout-btn">Sign out</a>
+  </div>
+</aside>
+
+<main class="main">
+
+  <!-- Overview -->
+  <div class="page active" id="page-overview">
+    <div class="page-hd">
+      <div class="page-title" id="ov-title">Good day</div>
+      <div class="page-sub">Your personalized Nepali diet dashboard</div>
+    </div>
+    <div class="g4" style="margin-bottom:22px;">
+      <div class="stat"><div class="stat-accent"></div><div class="stat-val" id="st-meals">—</div><div class="stat-lbl">Meals logged</div></div>
+      <div class="stat"><div class="stat-accent"></div><div class="stat-val" id="st-rating">—</div><div class="stat-lbl">Average rating</div></div>
+      <div class="stat"><div class="stat-accent"></div><div class="stat-val" id="st-goal">—</div><div class="stat-lbl">Health goal</div></div>
+      <div class="stat"><div class="stat-accent"></div><div class="stat-val" id="st-diet">—</div><div class="stat-lbl">Diet type</div></div>
+    </div>
+    <div class="g2">
+      <div class="card" id="ov-today"><div class="card-label">Today's plan</div><div class="loading"><div class="spin"></div>Building your plan...</div></div>
+      <div class="card" id="ov-next"><div class="card-label">AI suggestion — next meal</div><div class="loading"><div class="spin"></div>Analyzing habits...</div></div>
+    </div>
+  </div>
+
+  <!-- Today's plan -->
+  <div class="page" id="page-daily">
+    <div class="page-hd">
+      <div class="page-title">Today's Plan</div>
+      <div class="page-sub">Your recommended meals for the day</div>
+    </div>
+    <div class="g2">
+      <div class="card" id="daily-meals"><div class="card-label">Meal schedule</div><div class="loading"><div class="spin"></div>Loading...</div></div>
+      <div class="card" id="daily-nutrition"><div class="card-label">Nutrition summary</div><div class="loading"><div class="spin"></div>Calculating...</div></div>
+    </div>
+  </div>
+
+  <!-- Browse -->
+  <div class="page" id="page-browse">
+    <div class="page-hd">
+      <div class="page-title">Browse Meals</div>
+      <div class="page-sub">Recommendations matched to your profile</div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="loadMeals('breakfast',this)">Breakfast</button>
+      <button class="tab-btn" onclick="loadMeals('lunch',this)">Lunch</button>
+      <button class="tab-btn" onclick="loadMeals('snack',this)">Snacks</button>
+      <button class="tab-btn" onclick="loadMeals('dinner',this)">Dinner</button>
+    </div>
+    <div class="g3" id="meals-grid"><div class="loading"><div class="spin"></div>Loading meals...</div></div>
+  </div>
+
+  <!-- AI -->
+  <div class="page" id="page-ai">
+    <div class="page-hd">
+      <div class="page-title">AI Suggestions</div>
+      <div class="page-sub">Machine learning recommendations based on your eating habits</div>
+    </div>
+    <div class="ml-panel">
+      <div class="ml-panel-label">Hybrid ML model</div>
+      <div class="ml-panel-title">Your next meal prediction</div>
+      <div class="ml-panel-sub">Content-based filtering + collaborative learning from your meal history</div>
+      <div class="ml-cards" id="ml-cards"><div style="color:rgba(255,255,255,0.35);font-size:0.88rem;">Log some meals to activate predictions.</div></div>
+    </div>
+    <div class="card">
+      <div class="card-label">How the model works</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:4px;">
+        <div style="padding:16px;background:#f7f4ef;border-radius:8px;">
+          <div style="font-weight:700;font-size:0.9rem;color:var(--ink);margin-bottom:6px;">User profile</div>
+          <div style="font-size:0.82rem;color:var(--light);line-height:1.6;">Age, diet type, health goal, and activity level determine content-based scores.</div>
+        </div>
+        <div style="padding:16px;background:#f7f4ef;border-radius:8px;">
+          <div style="font-weight:700;font-size:0.9rem;color:var(--ink);margin-bottom:6px;">Your history</div>
+          <div style="font-size:0.82rem;color:var(--light);line-height:1.6;">Ratings and meal frequency train the collaborative filter to improve over time.</div>
+        </div>
+        <div style="padding:16px;background:#f7f4ef;border-radius:8px;">
+          <div style="font-weight:700;font-size:0.9rem;color:var(--ink);margin-bottom:6px;">Hybrid score</div>
+          <div style="font-size:0.82rem;color:var(--light);line-height:1.6;">60% content-based + 40% collaborative filtering gives your personalized match score.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="page" id="page-history">
+    <div class="page-hd">
+      <div class="page-title">Meal History</div>
+      <div class="page-sub">Your logged meals and ratings</div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="card-label">Recent meals</div><div id="hist-list"><div class="loading"><div class="spin"></div>Loading...</div></div></div>
+      <div class="card"><div class="card-label">Most eaten</div><div id="top-list"><div class="loading"><div class="spin"></div>Loading...</div></div></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3 id="m-name">Log meal</h3>
+    <p id="m-desc">Rate this meal</p>
+    <div class="star-row" id="star-row">
+      <button class="star-btn" onclick="star(1)">&#9733;</button>
+      <button class="star-btn" onclick="star(2)">&#9733;</button>
+      <button class="star-btn on" onclick="star(3)">&#9733;</button>
+      <button class="star-btn" onclick="star(4)">&#9733;</button>
+      <button class="star-btn" onclick="star(5)">&#9733;</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-confirm" onclick="confirmLog()">Log meal</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const GOAL_MAP = { weight_loss:'Weight loss', weight_gain:'Weight gain', muscle_build:'Muscle build', balanced:'Balanced' };
+const DIET_MAP = { vegetarian:'Vegetarian', 'non-vegetarian':'Non-vegetarian', vegan:'Vegan' };
+const TYPE_COLOR = { breakfast:'dot-breakfast', lunch:'dot-lunch', snack:'dot-snack', dinner:'dot-dinner' };
+
+let currentRating = 3;
+let pendingLog = null;
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+async function init() {
+  const user = await api('/api/me');
+  if (user.error) { window.location.href = '/'; return; }
+
+  document.getElementById('sb-name').textContent = user.name;
+  document.getElementById('sb-meta').textContent = `${user.age} yrs  ·  ${DIET_MAP[user.diet_preference]||user.diet_preference}`;
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('ov-title').textContent = `${greeting}, ${user.name}`;
+
+  document.getElementById('st-goal').textContent = GOAL_MAP[user.health_goal] || user.health_goal;
+  document.getElementById('st-diet').textContent = DIET_MAP[user.diet_preference] || user.diet_preference;
+
+  loadStats();
+  loadOverview();
+  loadMeals('breakfast', document.querySelector('.tab-btn.active'));
+}
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  return r.json();
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────────────
+async function loadStats() {
+  const s = await api('/api/stats');
+  document.getElementById('st-meals').textContent = s.total_meals;
+  document.getElementById('st-rating').textContent = s.avg_rating || '—';
+}
+
+// ── Overview ──────────────────────────────────────────────────────────────────
+async function loadOverview() {
+  const [plan, next] = await Promise.all([api('/api/daily_plan'), api('/api/predict_next')]);
+
+  // Today card
+  const todayEl = document.getElementById('ov-today');
+  todayEl.innerHTML = '<div class="card-label">Today\'s plan</div>';
+  ['breakfast','lunch','snack','dinner'].forEach(m => {
+    const f = plan[m]; if (!f) return;
+    todayEl.innerHTML += mealRowHTML(f, m);
+  });
+
+  // Next card
+  const nextEl = document.getElementById('ov-next');
+  nextEl.innerHTML = '<div class="card-label">AI suggestion — next meal</div>';
+  if (!next.length) {
+    nextEl.innerHTML += '<div style="color:var(--light);font-size:0.88rem;padding:12px 0">Log some meals and we\'ll predict your next one.</div>';
+  } else {
+    next.forEach(p => {
+      nextEl.innerHTML += mealRowHTML(p.food, p.next_meal_type || 'meal') +
+        `<div style="text-align:right;margin-top:-6px;margin-bottom:8px;font-size:0.75rem;color:var(--light)">Match: ${p.score}%</div>`;
+    });
+  }
+}
+
+function mealRowHTML(f, type) {
+  return `<div class="meal-row" onclick="openModal(${f.id},'${esc(f.name)}','${type}','${esc(f.description||'')}')">
+    <div class="meal-type-dot ${TYPE_COLOR[type]||''}"></div>
+    <div class="meal-row-info">
+      <div class="meal-row-type">${type}</div>
+      <div class="meal-row-name">${f.name}</div>
+      ${f.nepali_name ? `<div class="meal-row-np">${f.nepali_name}</div>` : ''}
+    </div>
+    <div class="meal-row-cals">${f.calories||'?'} cal</div>
+  </div>`;
+}
+
+// ── Daily plan ────────────────────────────────────────────────────────────────
+async function loadDaily() {
+  const plan = await api('/api/daily_plan');
+
+  const el = document.getElementById('daily-meals');
+  el.innerHTML = '<div class="card-label">Meal schedule</div>';
+  ['breakfast','lunch','snack','dinner'].forEach(m => {
+    const f = plan[m]; if (!f) return;
+    el.innerHTML += `<div class="meal-row" style="cursor:pointer" onclick="openModal(${f.id},'${esc(f.name)}','${m}','${esc(f.description||'')}')">
+      <div class="meal-type-dot ${TYPE_COLOR[m]||''}"></div>
+      <div class="meal-row-info">
+        <div class="meal-row-type">${m.toUpperCase()}</div>
+        <div class="meal-row-name">${f.name}</div>
+        ${f.nepali_name ? `<div class="meal-row-np">${f.nepali_name}</div>` : ''}
+        <div style="font-size:0.78rem;color:var(--light);margin-top:2px">${f.protein||0}g protein &middot; ${f.carbs||0}g carbs</div>
+      </div>
+      <div class="meal-row-cals">${f.calories||'?'} cal <span style="font-size:0.75rem;color:var(--red)">&plus; log</span></div>
+    </div>`;
+  });
+
+  const t = plan.totals || {};
+  const nutEl = document.getElementById('daily-nutrition');
+  nutEl.innerHTML = `<div class="card-label">Nutrition summary</div>
+    ${nutBar('Calories', t.calories, 2000, '#b5271c')}
+    ${nutBar('Protein', t.protein, 60, '#1a6a8c')}
+    ${nutBar('Carbs', t.carbs, 250, '#c9922a')}
+    ${nutBar('Fat', t.fat, 65, '#2a7a4e')}
+    ${nutBar('Fiber', t.fiber, 25, '#7a4a2a')}`;
+}
+
+function nutBar(name, val, goal, color) {
+  const pct = Math.min(100, Math.round(((val||0)/goal)*100));
+  const unit = name === 'Calories' ? 'kcal' : 'g';
+  return `<div class="nut-total-row">
+    <div class="nut-total-name">${name}</div>
+    <div class="nut-bar-wrap"><div class="nut-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+    <div class="nut-total-val">${Math.round(val||0)} ${unit}</div>
+  </div>`;
+}
+
+// ── Browse meals ──────────────────────────────────────────────────────────────
+async function loadMeals(type, btn) {
+  if (btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const grid = document.getElementById('meals-grid');
+  grid.innerHTML = '<div class="loading" style="grid-column:1/-1"><div class="spin"></div>Loading meals...</div>';
+
+  const recs = await api(`/api/recommend/${type}`);
+  if (!recs.length) {
+    grid.innerHTML = '<div style="color:var(--light);padding:20px;grid-column:1/-1">No recommendations found for your profile.</div>';
+    return;
+  }
+  grid.innerHTML = recs.map(r => mealCardHTML(r.food, r.score, type)).join('');
+}
+
+function mealCardHTML(f, score, type) {
+  return `<div class="meal-card">
+    <div class="meal-card-body">
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--light);margin-bottom:8px">${type}</div>
+      <div class="meal-card-name">${f.name}</div>
+      ${f.nepali_name ? `<div class="meal-card-np">${f.nepali_name}</div>` : ''}
+      <div class="meal-card-desc">${f.description||''}</div>
+      ${f.ingredients ? `<div class="meal-card-ingredients">${f.ingredients}</div>` : ''}
+    </div>
+    <div class="match-bar"><div class="match-fill" style="width:${score}%"></div></div>
+    <div style="padding:4px 18px 0;font-size:0.72rem;color:var(--light)">Match score: ${score}%</div>
+    <div class="meal-card-nutrition">
+      <div class="nut"><div class="nut-val">${f.calories||'?'}</div><div class="nut-lbl">cal</div></div>
+      <div class="nut"><div class="nut-val">${f.protein||0}g</div><div class="nut-lbl">protein</div></div>
+      <div class="nut"><div class="nut-val">${f.carbs||0}g</div><div class="nut-lbl">carbs</div></div>
+      <div class="nut"><div class="nut-val">${f.fat||0}g</div><div class="nut-lbl">fat</div></div>
+      <div class="nut"><div class="nut-val">${f.fiber||0}g</div><div class="nut-lbl">fiber</div></div>
+    </div>
+    <button class="log-btn" onclick="openModal(${f.id},'${esc(f.name)}','${type}','${esc(f.description||'')}')">Log this meal</button>
+  </div>`;
+}
+
+// ── AI suggestions ────────────────────────────────────────────────────────────
+async function loadAI() {
+  const preds = await api('/api/predict_next');
+  const el = document.getElementById('ml-cards');
+  if (!preds.length) {
+    el.innerHTML = '<div style="color:rgba(255,255,255,0.35);font-size:0.88rem;">Log at least 2 meals to activate predictions.</div>';
+    return;
+  }
+  el.innerHTML = preds.map(p => `
+    <div class="ml-card">
+      <div class="ml-card-name">${p.food.name}</div>
+      ${p.food.nepali_name ? `<div class="ml-card-np">${p.food.nepali_name}</div>` : ''}
+      <div class="ml-card-score">Match: ${p.score}% &middot; ${p.food.calories||'?'} cal</div>
+      <button class="ml-log-btn" onclick="openModal(${p.food.id},'${esc(p.food.name)}','${p.next_meal_type||'lunch'}','')">Log meal</button>
+    </div>`).join('');
+}
+
+// ── History ───────────────────────────────────────────────────────────────────
+async function loadHistory() {
+  const [hist, stats] = await Promise.all([api('/api/meal_history'), api('/api/stats')]);
+
+  const histEl = document.getElementById('hist-list');
+  if (!hist.length) {
+    histEl.innerHTML = '<div style="color:var(--light);font-size:0.88rem;padding:12px 0">No meals logged yet. Browse meals to get started.</div>';
+  } else {
+    histEl.innerHTML = hist.map(h => `
+      <div class="hist-row">
+        <div class="meal-type-dot ${TYPE_COLOR[h.meal_type]||''}" style="width:10px;height:10px;flex-shrink:0"></div>
+        <div class="hist-info">
+          <div class="hist-name">${h.name}</div>
+          <div class="hist-meta">${h.meal_type} &middot; ${h.calories||'?'} cal &middot; ${new Date(h.logged_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</div>
+        </div>
+        <div class="rating-dots">${[1,2,3,4,5].map(i=>`<div class="rating-dot${i<=(h.rating||3)?' filled':''}"></div>`).join('')}</div>
+      </div>`).join('');
+  }
+
+  const topEl = document.getElementById('top-list');
+  if (!stats.top_foods || !stats.top_foods.length) {
+    topEl.innerHTML = '<div style="color:var(--light);font-size:0.88rem;padding:12px 0">Log meals to see your most eaten foods.</div>';
+  } else {
+    topEl.innerHTML = stats.top_foods.map((f,i) => `
+      <div class="hist-row">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--light);width:18px;flex-shrink:0">${i+1}</div>
+        <div class="hist-info">
+          <div class="hist-name">${f.name}</div>
+          <div class="hist-meta">Logged ${f.cnt} time${f.cnt!==1?'s':''} &middot; avg ${(f.avg_r||0).toFixed(1)} / 5</div>
+        </div>
+      </div>`).join('');
+  }
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function go(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  el.classList.add('active');
+  if (name === 'daily') loadDaily();
+  if (name === 'ai') loadAI();
+  if (name === 'history') loadHistory();
+}
+
+// ── Modal ─────────────────────────────────────────────────────────────────────
+function openModal(foodId, name, mealType, desc) {
+  pendingLog = { food_id: foodId, meal_type: mealType };
+  document.getElementById('m-name').textContent = name;
+  document.getElementById('m-desc').textContent = desc || `Log as ${mealType}`;
+  star(3);
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+
+function star(n) {
+  currentRating = n;
+  document.querySelectorAll('.star-btn').forEach((b,i) => b.classList.toggle('on', i < n));
+}
+
+async function confirmLog() {
+  if (!pendingLog) return;
+  await fetch('/api/log_meal', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...pendingLog, rating: currentRating })
+  });
+  closeModal();
+  toast('Meal logged successfully.');
+  loadStats();
+  loadOverview();
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function esc(s) { return String(s).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+init();
+</script>
+</body>
+</html>

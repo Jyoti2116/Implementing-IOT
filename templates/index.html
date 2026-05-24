@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>नेपाली आहार — Nepali Diet Advisor</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Nepali:ital@0;1&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson: #c0392b;
+    --saffron: #e67e22;
+    --gold: #f39c12;
+    --mountain: #2c3e50;
+    --cream: #fdf6e3;
+    --sage: #27ae60;
+    --muted: #7f8c8d;
+    --card-bg: #ffffff;
+    --border: #e8dcc8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a0a00 0%, #3d1206 40%, #6b2010 70%, #8b3a1a 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 40px 20px;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-mandala {
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 400px; height: 400px;
+    opacity: 0.08;
+    animation: spin 60s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  
+  .hero-badge {
+    font-family: 'Tiro Devanagari Nepali', serif;
+    color: var(--gold);
+    font-size: 14px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    color: white;
+    text-align: center;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero-devanagari {
+    font-family: 'Tiro Devanagari Nepali', serif;
+    font-size: clamp(1.2rem, 4vw, 2rem);
+    color: rgba(255,255,255,0.7);
+    text-align: center;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.65);
+    font-size: 1.1rem;
+    text-align: center;
+    max-width: 500px;
+    margin-bottom: 50px;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .features-row {
+    display: flex; gap: 16px; margin-bottom: 50px; flex-wrap: wrap; justify-content: center;
+    opacity: 0; animation: fadeUp 0.8s 1s forwards;
+  }
+  .feature-pill {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    padding: 8px 18px;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .feature-pill span { font-size: 16px; }
+
+  .cta-btn {
+    background: linear-gradient(135deg, var(--gold), var(--saffron));
+    color: white;
+    border: none;
+    padding: 18px 48px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 100px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.3s;
+    opacity: 0;
+    animation: fadeUp 0.8s 1.2s forwards;
+    box-shadow: 0 8px 32px rgba(243,156,18,0.4);
+  }
+  .cta-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(243,156,18,0.5); }
+
+  .scroll-hint {
+    position: absolute; bottom: 30px;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.8rem;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+  .scroll-hint::after { content: '↓'; font-size: 20px; }
+
+  /* Form section */
+  .form-section {
+    background: var(--cream);
+    padding: 80px 20px;
+  }
+  .form-container {
+    max-width: 700px; margin: 0 auto;
+  }
+  .section-label {
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--crimson);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: var(--mountain);
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+  .section-sub {
+    color: var(--muted);
+    margin-bottom: 50px;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .form-card {
+    background: white;
+    border-radius: 24px;
+    padding: 48px;
+    box-shadow: 0 4px 40px rgba(0,0,0,0.08);
+    border: 1px solid var(--border);
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-group.full { grid-column: 1 / -1; }
+  
+  label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--mountain);
+    letter-spacing: 0.5px;
+  }
+  input, select {
+    padding: 14px 18px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--mountain);
+    background: var(--cream);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--crimson); background: white; }
+
+  .option-group { display: flex; gap: 10px; flex-wrap: wrap; }
+  .option-btn {
+    padding: 10px 20px;
+    border: 2px solid var(--border);
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+    color: var(--mountain);
+  }
+  .option-btn:hover { border-color: var(--saffron); }
+  .option-btn.active {
+    background: var(--crimson);
+    border-color: var(--crimson);
+    color: white;
+  }
+
+  .submit-btn {
+    width: 100%;
+    margin-top: 32px;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--crimson), #922b21);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 0.5px;
+  }
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(192,57,43,0.4); }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .error { color: var(--crimson); font-size: 0.85rem; margin-top: 8px; }
+  .success-msg {
+    background: #d5f5e3; border: 1px solid #27ae60;
+    color: #1a7a42; padding: 16px; border-radius: 12px;
+    margin-top: 24px; text-align: center; font-weight: 500;
+    display: none;
+  }
+
+  /* Divider decoration */
+  .divider {
+    text-align: center; padding: 20px;
+    color: var(--muted); font-size: 1.5rem;
+    letter-spacing: 12px;
+  }
+
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .form-card { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Hero Section -->
+<section class="hero">
+  <svg class="hero-mandala" viewBox="0 0 200 200" fill="none">
+    <circle cx="100" cy="100" r="90" stroke="white" stroke-width="1"/>
+    <circle cx="100" cy="100" r="70" stroke="white" stroke-width="1"/>
+    <circle cx="100" cy="100" r="50" stroke="white" stroke-width="1"/>
+    <circle cx="100" cy="100" r="30" stroke="white" stroke-width="1"/>
+    <line x1="100" y1="10" x2="100" y2="190" stroke="white" stroke-width="0.5"/>
+    <line x1="10" y1="100" x2="190" y2="100" stroke="white" stroke-width="0.5"/>
+    <line x1="27" y1="27" x2="173" y2="173" stroke="white" stroke-width="0.5"/>
+    <line x1="173" y1="27" x2="27" y2="173" stroke="white" stroke-width="0.5"/>
+    <polygon points="100,20 120,80 180,80 135,120 155,180 100,145 45,180 65,120 20,80 80,80" fill="white" opacity="0.1"/>
+  </svg>
+
+  <div class="hero-badge">🏔️ Inspired by the Himalayas</div>
+  <h1>Nepali <span>Diet</span><br>Advisor</h1>
+  <div class="hero-devanagari">नेपाली स्वस्थ आहार सल्लाहकार</div>
+  <p>Personalized meal plans rooted in authentic Nepali cuisine — powered by AI that learns your taste preferences.</p>
+
+  <div class="features-row">
+    <div class="feature-pill"><span>🤖</span> ML-Powered Suggestions</div>
+    <div class="feature-pill"><span>🥘</span> 35+ Authentic Recipes</div>
+    <div class="feature-pill"><span>📊</span> Nutrition Tracking</div>
+    <div class="feature-pill"><span>🎯</span> Age & Goal Based</div>
+  </div>
+
+  <button class="cta-btn" onclick="document.getElementById('start').scrollIntoView({behavior:'smooth'})">
+    Start Your Journey →
+  </button>
+  <div class="scroll-hint">Scroll to begin</div>
+</section>
+
+<!-- Form Section -->
+<section class="form-section" id="start">
+  <div class="form-container">
+    <div class="section-label">Get Started</div>
+    <h2 class="section-title">Tell us about<br>yourself</h2>
+    <p class="section-sub">We'll create a personalized Nepali diet plan based on your age, preferences, and health goals.</p>
+
+    <div class="form-card">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="name" placeholder="Ram Bahadur" />
+        </div>
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" id="age" placeholder="25" min="2" max="100"/>
+        </div>
+        <div class="form-group full">
+          <label>Gender</label>
+          <div class="option-group" id="gender-group">
+            <button class="option-btn" onclick="select('gender-group', this, 'male')">Male</button>
+            <button class="option-btn" onclick="select('gender-group', this, 'female')">Female</button>
+            <button class="option-btn" onclick="select('gender-group', this, 'other')">Other</button>
+          </div>
+          <input type="hidden" id="gender" />
+        </div>
+        <div class="form-group full">
+          <label>Diet Preference</label>
+          <div class="option-group" id="diet-group">
+            <button class="option-btn" onclick="select('diet-group', this, 'vegetarian')">🌿 Vegetarian</button>
+            <button class="option-btn" onclick="select('diet-group', this, 'non-vegetarian')">🍖 Non-Vegetarian</button>
+            <button class="option-btn" onclick="select('diet-group', this, 'vegan')">🌱 Vegan</button>
+          </div>
+          <input type="hidden" id="diet_preference" />
+        </div>
+        <div class="form-group full">
+          <label>Health Goal</label>
+          <div class="option-group" id="goal-group">
+            <button class="option-btn" onclick="select('goal-group', this, 'weight_loss')">⚖️ Weight Loss</button>
+            <button class="option-btn" onclick="select('goal-group', this, 'weight_gain')">💪 Weight Gain</button>
+            <button class="option-btn" onclick="select('goal-group', this, 'muscle_build')">🏋️ Muscle Build</button>
+            <button class="option-btn" onclick="select('goal-group', this, 'balanced')">🎯 Balanced</button>
+          </div>
+          <input type="hidden" id="health_goal" />
+        </div>
+        <div class="form-group full">
+          <label>Activity Level</label>
+          <div class="option-group" id="activity-group">
+            <button class="option-btn" onclick="select('activity-group', this, 'sedentary')">🪑 Sedentary</button>
+            <button class="option-btn" onclick="select('activity-group', this, 'moderate')">🚶 Moderate</button>
+            <button class="option-btn" onclick="select('activity-group', this, 'active')">🏃 Active</button>
+            <button class="option-btn" onclick="select('activity-group', this, 'very_active')">⚡ Very Active</button>
+          </div>
+          <input type="hidden" id="activity_level" />
+        </div>
+      </div>
+
+      <div class="error" id="form-error"></div>
+      <button class="submit-btn" id="submit-btn" onclick="submitProfile()">
+        Create My Diet Plan →
+      </button>
+      <div class="success-msg" id="success-msg">
+        🎉 Profile created! Taking you to your dashboard...
+      </div>
+    </div>
+
+    <div class="divider">✦ ✦ ✦</div>
+    <p style="text-align:center;color:var(--muted);font-size:0.9rem;">
+      Already have a profile? Enter your User ID: 
+      <input type="number" id="existing-id" placeholder="ID" style="width:80px;display:inline-block;padding:8px 12px;margin:0 8px;"/>
+      <button onclick="goToDashboard()" style="background:var(--mountain);color:white;border:none;padding:9px 18px;border-radius:8px;cursor:pointer;font-family:inherit;">Go</button>
+    </p>
+  </div>
+</section>
+
+<script>
+const selections = {};
+
+function select(groupId, btn, value) {
+  document.querySelectorAll(`#${groupId} .option-btn`).forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const inputId = groupId.replace('-group', '').replace('-', '_');
+  // fix mapping
+  const map = {'gender':'gender','diet':'diet_preference','goal':'health_goal','activity':'activity_level'};
+  const prefix = groupId.split('-')[0];
+  document.getElementById(map[prefix]).value = value;
+}
+
+async function submitProfile() {
+  const btn = document.getElementById('submit-btn');
+  const error = document.getElementById('form-error');
+  error.textContent = '';
+
+  const data = {
+    name: document.getElementById('name').value.trim(),
+    age: document.getElementById('age').value,
+    gender: document.getElementById('gender').value,
+    diet_preference: document.getElementById('diet_preference').value,
+    health_goal: document.getElementById('health_goal').value,
+    activity_level: document.getElementById('activity_level').value
+  };
+
+  if (!data.name) { error.textContent = 'Please enter your name.'; return; }
+  if (!data.age || data.age < 2) { error.textContent = 'Please enter a valid age.'; return; }
+  if (!data.gender) { error.textContent = 'Please select your gender.'; return; }
+  if (!data.diet_preference) { error.textContent = 'Please select diet preference.'; return; }
+  if (!data.health_goal) { error.textContent = 'Please select a health goal.'; return; }
+  if (!data.activity_level) { error.textContent = 'Please select activity level.'; return; }
+
+  btn.disabled = true;
+  btn.textContent = 'Creating your plan...';
+
+  try {
+    const res = await fetch('/api/users', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    if (res.ok) {
+      document.getElementById('success-msg').style.display = 'block';
+      setTimeout(() => {
+        window.location.href = `/dashboard/${result.user_id}`;
+      }, 1500);
+    } else {
+      error.textContent = result.error || 'Something went wrong.';
+      btn.disabled = false;
+      btn.textContent = 'Create My Diet Plan →';
+    }
+  } catch(e) {
+    error.textContent = 'Network error. Make sure the server is running.';
+    btn.disabled = false;
+    btn.textContent = 'Create My Diet Plan →';
+  }
+}
+
+function goToDashboard() {
+  const id = document.getElementById('existing-id').value;
+  if (id) window.location.href = `/dashboard/${id}`;
+}
+</script>
+</body>
+</html>
